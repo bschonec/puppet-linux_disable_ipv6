@@ -20,7 +20,7 @@ class linux_disable_ipv6 (
   case $facts['os']['family'] {
     'RedHat': {
       case $facts['os']['release']['major'] {
-        '7', '8': {
+        '8', '9', '10': {
           # Following the second method, using sysctl
 
           # Validation
@@ -36,12 +36,12 @@ class linux_disable_ipv6 (
           }
 
           # Install the libtirpc package.
-          package {'libtirpc':
+          package { 'libtirpc':
             ensure => installed,
             before => [
-                File_line['netconfig-udp6'],
-                File_line['netconfig-tcp6'],
-              ]
+              File_line['netconfig-udp6'],
+              File_line['netconfig-tcp6'],
+            ],
           }
 
           # Only runs after notify
@@ -54,9 +54,9 @@ class linux_disable_ipv6 (
 
           # Only runs after notify
           exec { 'dracut -f':
-            command     =>  'dracut -f',
-            path        =>  '/sbin:/bin:/usr/sbin:/usr/bin',
-            refreshonly =>  true,
+            command     => 'dracut -f',
+            path        => '/sbin:/bin:/usr/sbin:/usr/bin',
+            refreshonly => true,
           }
 
           # Create sysctl configuration file and notify Exec['sysctl -p']
@@ -110,7 +110,6 @@ class linux_disable_ipv6 (
             line              => '::1         localhost localhost.localdomain localhost6 localhost6.localdomain6',
             match_for_absence => $hosts_match_for_absence,
           }
-
         }
         default: {
           fail("linux_disable_ipv6 supports RedHat like systems with major release of 7/8 and you have ${facts['os']['release']['full']}")

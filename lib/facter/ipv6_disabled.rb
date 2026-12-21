@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Return an array of interfaces which have IPv6 disabled
 require 'puppet'
 Facter.add(:ipv6_disabled) do

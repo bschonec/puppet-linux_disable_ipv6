@@ -14,6 +14,8 @@
 
 The linux_disable_ipv6 module disables IPv6 for Linux systems, following operating system vendor recommendations.
 
+This project was forked from [https://github.com/benformosa/puppet-linux_disable_ipv6](benformosa/puppet-linux_disable_ipv6).
+
 ## Setup
 
 ### What linux_disable_ipv6 affects

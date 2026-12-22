@@ -7,7 +7,7 @@ Facter.add(:ipv6_disabled) do
     ipv6_disabled = []
     all_ifaces = (Facter.value(:networking)['interfaces'].keys + ['all']).sort
     all_ifaces.each do |interface|
-      disabled = Facter::Util::Resolution.exec("cat /proc/sys/net/ipv6/conf/#{interface}/disable_ipv6")
+      disabled = Facter::Core::Execution.execute("cat /proc/sys/net/ipv6/conf/#{interface}/disable_ipv6")
       if disabled == '1'
         ipv6_disabled.push(interface)
         Facter.debug("Interface '#{interface}' has IPv6 disabled")

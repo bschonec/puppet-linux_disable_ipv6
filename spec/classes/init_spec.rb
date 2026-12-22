@@ -9,6 +9,11 @@ describe 'linux_disable_ipv6' do
 
       it { is_expected.to compile.with_all_deps }
 
+      it 'reports resource coverage' do
+        Puppet::Util::Log.level = :notice
+        RSpec::Puppet::Coverage.report!
+      end
+
       it 'installs libtirpc' do
         is_expected.to contain_package('libtirpc').with(
           ensure: 'installed',
@@ -23,6 +28,23 @@ describe 'linux_disable_ipv6' do
           group: 'root',
           mode: '0644',
         ).with_content(%r{net\.ipv6\.conf\.all\.disable_ipv6 = 1})
+                                                .that_notifies('Exec[sysctl -p]')
+      end
+
+      it 'reloads sysctl when notified' do
+        is_expected.to contain_exec('sysctl -p').with(
+          command: 'cat /etc/sysctl.d/*.conf | sysctl -p -',
+          path: '/sbin:/bin:/usr/sbin:/usr/bin',
+          refreshonly: true,
+        ).that_notifies('Exec[dracut -f]')
+      end
+
+      it 'rebuilds initramfs when notified' do
+        is_expected.to contain_exec('dracut -f').with(
+          command: 'dracut -f',
+          path: '/sbin:/bin:/usr/sbin:/usr/bin',
+          refreshonly: true,
+        )
       end
 
       it 'configures netconfig and disables IPv6 in the network configuration' do
